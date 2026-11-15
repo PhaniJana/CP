@@ -151,10 +151,12 @@ public class PolynomialQueries{
         int n;
         long[] tree;
         long[] lazy;
+        long[] d;
         SegmentTree(int n,long[] nums){
             this.n = n;
             tree = new long[4*n];
             lazy = new long[4*n];
+            d = new long[4*n];
             build(0,0,n-1,nums);
         }
         private void build(int idx,int l,int r,long[] nums){
@@ -168,23 +170,30 @@ public class PolynomialQueries{
             tree[idx] = tree[2*idx+1] + tree[2*idx+2];
         }
         private void push(int idx,int l,int r){
-            if(lazy[idx]!=0){
+            if(lazy[idx]!=0 || d[idx]!=0){
                 int len = r - l + 1;
-                tree[idx] += ((2L*lazy[idx] + len - 1) * 1L*len)/2L;
+                // n/2 * (2a + (n-1)d)
+                tree[idx] += len*(2*lazy[idx] + d[idx]*(len-1))/2L;
                 if(l!=r){
                     int mid = l + (r-l)/2;
+                    int left = mid - l + 1;
                     lazy[2*idx+1] += lazy[idx];
-                    lazy[2*idx+2] += mid - l + 1 + lazy[idx];
+                    d[2*idx+1] += d[idx];
+                    lazy[2*idx+2] +=  lazy[idx] + left*d[idx];
+                    d[2*idx+2] += d[idx];
                 }
                 lazy[idx] = 0;
+                d[idx] = 0;
             }
             
         }
         private void update(int idx,int l,int r,int p,int q){
-            if(r<p || l>q) return;
             push(idx,l,r);
+            if(r<p || l>q) return;
+            
             if(l>=p && r<=q){
                 lazy[idx] +=  l - p + 1L;
+                d[idx]++;
                 push(idx,l,r);
                 return;
             }
@@ -194,9 +203,9 @@ public class PolynomialQueries{
             tree[idx] = tree[2*idx+1] + tree[2*idx+2];
         }
         private long query(int idx,int l,int r,int p,int q){
-            
-            if(r<p || l>q) return 0L;
             push(idx,l,r);
+            if(r<p || l>q) return 0L;
+            
             if(l>=p && r<=q) return tree[idx];
             int mid = l + (r-l)/2;
             return query(2*idx+1,l,mid,p,q) + query(2*idx+2,mid+1,r,p,q);
