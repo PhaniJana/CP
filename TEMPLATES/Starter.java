@@ -152,6 +152,7 @@ public class Main{
     static final long M = 1_000_000_007L;
     static final long INF = Long.MAX_VALUE;
     static final long NEG = Long.MIN_VALUE;
+    static int NAX = (int)1e5;
 
     public static void main(String[] args) throws Exception {
         FastReader fs = new FastReader();

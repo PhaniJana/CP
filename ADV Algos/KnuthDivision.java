@@ -1,5 +1,4 @@
 import java.io.*;
-import java.util.*;
 public class KnuthDivision{
     
     static class FastReader {
@@ -167,25 +166,36 @@ public class KnuthDivision{
 
         System.out.print(out);
     }
-   static long solve(int l,int r,long[] prefix,long[][] dp){
-       if(l==r) return 0L;
-       if(dp[l][r]!=-1) return dp[l][r];
-
-       long ans = INF;
-       for(int i=l;i<r;i++){
-           ans = Math.min(solve(l,i,prefix,dp) + solve(i+1,r,prefix,dp),ans);
-       }
-       return dp[l][r] = ans + prefix[r+1] - prefix[l];
-    }
+    
     static void solve(FastReader sc, StringBuilder out) throws Exception {
         int n = sc.nextInt();
-        long[] nums = sc.nextLongArray(n);
+        long[] nums = new long[n];
+        for(int i=0;i<n;i++) {
+            nums[i] = sc.nextLong();
+        }
         long[] prefix = new long[n+1];
         for(int i=0;i<n;i++) prefix[i+1] = prefix[i] + nums[i];
-        long[][] dp = new long[n][n];
-        for(long[] d : dp) Arrays.fill(d,-1);
-        long ans = solve(0,n-1,prefix,dp);
-        out.append(ans);
+        long[] dp = new long[n*n];
+        char[] opt = new char[n*n];
+        for(int i=0;i<n;i++) opt[n * i + i] = (char)i;
+        for(int len=2;len<=n;len++){
+            for(int st=0;st<=n-len;st++){
+                int end = st + len - 1;
+                dp[n * st + end] = INF;
+                int l = opt[n * st + (end-1)];
+                int r = Math.min(end-1,opt[n*(st+1) + end]);
+                opt[st*n + end] = (char)l;
+                for(int k=l;k<=r;k++){
+                    if(dp[st*n + end] > dp[st*n + k] + dp[(k+1)*n + end]){
+                        dp[st*n + end] = dp[st*n + k] + dp[(k+1)*n + end];
+                        opt[st*n + end] = (char)k;
+                    }
+                }
+                dp[st*n + end] += prefix[end+1] - prefix[st];
+            }
+        }
+        out.append(dp[n-1]);
+        
     }
 
 }

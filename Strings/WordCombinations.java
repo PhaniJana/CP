@@ -1,58 +1,58 @@
 import java.io.*;
 import java.util.*;
 public class WordCombinations{
-            static class Pair{
-                        String s;
-                        long h;
-                        Pair(String s,long h){
-                                    this.s = s;
-                                    this.h=h;
-                        }
-            }
+    static class Pair{
+        String s;
+        long h;
+        Pair(String s,long h){
+            this.s = s;
+            this.h=h;
+        }
+    }
     static class DoubleRollingHash {
-                private static final long MOD1 = 1_000_000_007L;
-                private static final long MOD2 = 1_000_000_009L;
-            
-                private static final long BASE1 = 911382323L;
-                private static final long BASE2 = 972663749L;
-            
-                private final long[] hash1, hash2;
-                private final long[] pow1, pow2;
-            
-                public DoubleRollingHash(char[] arr) {
-                    int n = arr.length;
-            
-                    hash1 = new long[n + 1];
-                    hash2 = new long[n + 1];
-                    pow1 = new long[n + 1];
-                    pow2 = new long[n + 1];
-            
-                    pow1[0] = pow2[0] = 1;
-            
-                    for (int i = 0; i < n; i++) {
-                        pow1[i + 1] = (pow1[i] * BASE1) % MOD1;
-                        pow2[i + 1] = (pow2[i] * BASE2) % MOD2;
-            
-                        // +1 so that 0 values also contribute
-                        long val = arr[i] + 1L;
-            
-                        hash1[i + 1] = (hash1[i] * BASE1 + val) % MOD1;
-                        hash2[i + 1] = (hash2[i] * BASE2 + val) % MOD2;
-                    }
-                }
-            
-                // Returns hash of subarray [l, r] (inclusive)
-                public long getHash(int l, int r) {
-                    long x1 = (hash1[r + 1] - hash1[l] * pow1[r - l + 1]) % MOD1;
-                    if (x1 < 0) x1 += MOD1;
-            
-                    long x2 = (hash2[r + 1] - hash2[l] * pow2[r - l + 1]) % MOD2;
-                    if (x2 < 0) x2 += MOD2;
-            
-                    
-                    return ((x1<<32) | x2);
-                }
+        private static final long MOD1 = 1_000_000_007L;
+        private static final long MOD2 = 1_000_000_009L;
+    
+        private static final long BASE1 = 911382323L;
+        private static final long BASE2 = 972663749L;
+    
+        private final long[] hash1, hash2;
+        private final long[] pow1, pow2;
+    
+        public DoubleRollingHash(char[] arr) {
+            int n = arr.length;
+    
+            hash1 = new long[n + 1];
+            hash2 = new long[n + 1];
+            pow1 = new long[n + 1];
+            pow2 = new long[n + 1];
+    
+            pow1[0] = pow2[0] = 1;
+    
+            for (int i = 0; i < n; i++) {
+                pow1[i + 1] = (pow1[i] * BASE1) % MOD1;
+                pow2[i + 1] = (pow2[i] * BASE2) % MOD2;
+    
+                // +1 so that 0 values also contribute
+                long val = arr[i] + 1L;
+    
+                hash1[i + 1] = (hash1[i] * BASE1 + val) % MOD1;
+                hash2[i + 1] = (hash2[i] * BASE2 + val) % MOD2;
             }
+        }
+    
+        // Returns hash of subarray [l, r] (inclusive)
+        public long getHash(int l, int r) {
+            long x1 = (hash1[r + 1] - hash1[l] * pow1[r - l + 1]) % MOD1;
+            if (x1 < 0) x1 += MOD1;
+    
+            long x2 = (hash2[r + 1] - hash2[l] * pow2[r - l + 1]) % MOD2;
+            if (x2 < 0) x2 += MOD2;
+    
+            
+            return ((x1<<32) | x2);
+        }
+    }
     
     static class FastReader {
         private final InputStream in = System.in;
@@ -220,61 +220,39 @@ public class WordCombinations{
     }
     static void solve(FastReader sc, StringBuilder out) throws Exception {
         String s = sc.next();
-                int m = s.length();
+        int m = s.length();
         int n = sc.nextInt();
         Pair[] dict = new Pair[n];
-            DoubleRollingHash d = new DoubleRollingHash(s.toCharArray());
-                
-            for(int i=0;i<n;i++){
-                        String k = sc.next();
-                        DoubleRollingHash dl=new DoubleRollingHash(k.toCharArray());
-                        long h = dl.getHash(0,k.length()-1);
-                        dict[i] = new Pair(k,h);
+        DoubleRollingHash d = new DoubleRollingHash(s.toCharArray());
+            
+        for(int i=0;i<n;i++){
+            String k = sc.next();
+            DoubleRollingHash dl=new DoubleRollingHash(k.toCharArray());
+            long h = dl.getHash(0,k.length()-1);
+            dict[i] = new Pair(k,h);
+        }
+        Arrays.sort(dict,(a,b)->{
+            return a.s.length() - b.s.length();
+        });
+        List<List<Integer>> valid = new ArrayList<>();
+        for(int i=0;i<m;i++) valid.add(new ArrayList<>());
+        for(int i=0;i<m;i++){
+            for(int j=0;j<n;j++){
+                int len = dict[j].s.length();
+                if(len > m-i) break;
+                if(dict[j].h == d.getHash(i,i+len-1)) valid.get(i).add(j);
             }
-            Arrays.sort(dict,(a,b)->{
-                return a.s.length() - b.s.length();
-            });
-            List<List<Integer>> valid = new ArrayList<>();
-                for(int i=0;i<m;i++) valid.add(new ArrayList<>());
-                for(int i=0;i<m;i++){
-                            for(int j=0;j<n;j++){
-                                        int len = dict[j].s.length();
-                                        if(len > m-i) break;
-                                        if(dict[j].h == d.getHash(i,i+len-1)) valid.get(i).add(j);
-                            }
-                }
-                long[] dp = new long[m+1];
-                dp[m] = 1;
-                for(int idx=m-1;idx>=0;idx--){
-                            long ways = 0;
-                             for(int j : valid.get(idx)){
-                                         int len = dict[j].s.length();
-                                         ways = (ways + dp[idx+len]) % M;
-                             }
-                             dp[idx] = ways;
-                }
-                out.append(dp[0]);
-                
-                
-                
+        }
+        long[] dp = new long[m+1];
+        dp[m] = 1;
+        for(int idx=m-1;idx>=0;idx--){
+            long ways = 0;
+            for(int j : valid.get(idx)){
+                int len = dict[j].s.length();
+                ways = (ways + dp[idx+len]) % M;
+            }
+            dp[idx] = ways;
+        }
+        out.append(dp[0]);           
     }
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
